@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pizzeria Haven - Relizane</title>
+  <style>
+    :root{
+      --red:#b91c1c;
+      --red2:#991b1b;
+      --bg:#fff5f5;
+      --card:#ffffff;
+      --ink:#18181b;
+      --muted:#52525b;
+      --line:#fecaca;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      background:rgba(185,28,28,.96);
+      backdrop-filter:blur(8px);
+      color:#fff;
+      padding:12px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .brand{font-weight:800;font-size:1.05rem;white-space:nowrap}
+    .actions{display:flex;gap:8px;align-items:center}
+    button,.btn{
+      border:0;
+      border-radius:10px;
+      padding:9px 13px;
+      font-weight:700;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .btn,.primary{background:var(--red);color:#fff}
+    .primary:hover,.btn:hover{background:var(--red2)}
+    .ghost{background:#fee2e2;color:var(--red2)}
+    .wrap{max-width:920px;margin:0 auto;padding:16px}
+    .hero,.box,.card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 8px 24px rgba(185,28,28,.06);
+    }
+    .hero h1{margin:0 0 6px;color:var(--red);font-size:1.55rem}
+    .hero p{margin:0 0 12px;color:var(--muted)}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .price{color:var(--red);font-weight:800}
+    .desc{color:var(--muted);font-size:.88rem;margin:6px 0 12px}
+    input,select{
+      width:100%;
+      padding:10px;
+      margin:6px 0 10px;
+      border:1px solid #e4e4e7;
+      border-radius:10px;
+      font:inherit;
+    }
+    .total{font-weight:800;color:var(--red2);margin:10px 0}
+  </style>
+</head>
+<body>
+  <script>
+    const U = (s) => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    const CFG = {
+      wa: "213550123456",
+      cityAr: U("\\u063a\\u0644\\u064a\\u0632\\u0627\\u0646"),
+      cityFr: "Relizane",
+      curAr: U("\\u062f.\\u062c"),
+      curFr: "DA",
+      fee: 200,
+      menu: [
+        { ar: U("\\u0645\\u0627\\u0631\\u063a\\u0631\\u064a\\u062a\\u0627"), fr: "Margherita", dAr: U("\\u0635\\u0644\\u0635\\u0629 \\u0637\\u0645\\u0627\\u0637\\u0645 \\u0648\\u0645\\u0648\\u0632\\u0627\\u0631\\u064a\\u0644\\u0627"), dFr: "Tomate & mozzarella", p: 650 },
+        { ar: U("\\u0637\\u0648\\u0646"), fr: "Thon", dAr: U("\\u062a\\u0648\\u0646 \\u0648\\u0632\\u064a\\u062a\\u0648\\u0646 \\u0648\\u062c\\u0628\\u0646"), dFr: "Thon, olives & fromage", p: 750 },
+        { ar: U("\\u0628\\u064a\\u0628\\u0631\\u0648\\u0646\\u064a"), fr: "Pepperoni", dAr: U("\\u0634\\u0631\\u0627\\u0626\\u062d \\u0628\\u064a\\u0628\\u0631\\u0648\\u0646\\u064a \\u0645\\u062d\\u0645\\u0631\\u0629"), dFr: "Pepperoni grille", p: 850 },
+        { ar: U("4 \\u0623\\u062c\\u0628\\u0627\\u0646"), fr: "4 Fromages", dAr: U("\\u0645\\u0632\\u064a\\u062c \\u0623\\u0631\\u0628\\u0639\\u0629 \\u0623\\u062c\\u0628\\u0627\\u0646"), dFr: "Melange 4 fromages", p: 950 }
+      ]
+    };
+  </script>
+
+  <header>
+    <div class="brand">&#127829; Pizzeria Haven</div>
+    <div class="actions">
+      <button class="ghost" id="langBtn" type="button">FR</button>
+      <button class="primary" id="cartBtn" type="button">&#128722; <span id="cnt">0</span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 id="h1"></h1>
+      <p id="sub"></p>
+      <a class="btn" id="waDirect" target="_blank" rel="noopener">WhatsApp</a>
+    </section>
+
+    <section class="grid" id="menu"></section>
+
+    <section class="box" id="cartBox" style="display:none;margin-top:14px">
+      <h2 id="cartT" style="margin:0 0 8px"></h2>
+      <div id="items"></div>
+      <div class="total" id="totalTxt"></div>
+      <input id="addr" type="text">
+      <button class="primary" id="sendOrder" type="button" style="width:100%"></button>
+    </section>
+
+    <section class="box" style="margin-top:14px">
+      <h2 id="bkT" style="margin:0 0 8px"></h2>
+      <input id="bkName" type="text">
+      <div class="row">
+        <select id="bkN">
+          <option value="2">2</option>
+          <option value="4" selected>4</option>
+          <option value="6">6</option>
+        </select>
+        <input id="bkTime" type="time" value="20:30">
+      </div>
+      <button class="primary" id="sendBk" type="button" style="width:100%"></button>
+    </section>
+  </main>
+
+  <script>
+    let lang = "ar", cart = {};
+    const $ = (id) => document.getElementById(id);
+    const waUrl = (msg) => `https://wa.me/${CFG.wa}?text=${encodeURIComponent(msg)}`;
+
+    function render() {
+      const ar = lang === "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      $("langBtn").textContent = ar ? "FR" : "AR";
+      $("h1").textContent = ar ? U("\\u0628\\u064a\\u062a\\u0632\\u0627 \\u0633\\u062e\\u0648\\u0646\\u0629 \\u0641\\u064a \\u063a\\u0644\\u064a\\u0632\\u0627\\u0646") : "Pizza chaude a Relizane";
+      $("sub").textContent = ar ? U("\\u0627\\u0637\\u0644\\u0628 \\u0644\\u0644\\u0633\\u0644\\u0629 \\u0648\\u0644\\u0627 \\u0627\\u062d\\u062c\\u0632 \\u0637\\u0627\\u0648\\u0644\\u062a\\u0643 \\u0645\\u0628\\u0627\\u0634\\u0631\\u0629 \\u0639\\u0628\\u0631 \\u0648\\u0627\\u062a\\u0633\\u0627\\u0628.") : "Commandez ou reservez votre table sur WhatsApp.";
+      $("waDirect").href = waUrl(ar ? U("\\u0627\\u0644\\u0633\\u0644\\u0627\\u0645 Pizzeria Haven") : "Bonjour Pizzeria Haven");
+      $("cartT").textContent = ar ? U("\\u0633\\u0644\\u0629 \\u0627\\u0644\\u0637\\u0644\\u0628") : "Panier";
+      $("addr").placeholder = ar ? U("\\u0627\\u0644\\u062d\\u064a \\u0627\\u0648 \\u0627\\u0644\\u0639\\u0646\\u0648\\u0627\\u0646 \\u0641\\u064a \\u063a\\u0644\\u064a\\u0632\\u0627\\u0646") : "Quartier / Adresse a Relizane";
+      $("sendOrder").textContent = ar ? U("\\u0625\\u0631\\u0633\\u0627\\u0644 \\u0627\\u0644\\u0637\\u0644\\u0628 \\u0648\\u0627\\u062a\\u0633\\u0627\\u0628") : "Envoyer sur WhatsApp";
+      $("bkT").textContent = ar ? U("\\u062d\\u062c\\u0632 \\u0637\\u0627\\u0648\\u0644\\u0629") : "Reserver une table";
+      $("bkName").placeholder = ar ? U("\\u0627\\u0644\\u0627\\u0633\\u0645") : "Votre nom";
+      $("sendBk").textContent = ar ? U("\\u062a\\u0623\\u0643\\u064a\\u062f \\u0627\\u0644\\u062d\\u062c\\u0632 \\u0648\\u0627\\u062a\\u0633\\u0627\\u0628") : "Confirmer sur WhatsApp";
+
+      const cur = ar ? CFG.curAr : CFG.curFr;
+      $("menu").innerHTML = CFG.menu.map((m, i) => `
+        <article class="card">
+          <div class="row"><strong>${ar ? m.ar : m.fr}</strong><span class="price">${m.p} ${cur}</span></div>
+          <div class="desc">${ar ? m.dAr : m.dFr}</div>
+          <button class="primary" type="button" style="width:100%" onclick="addItem(${i})">${ar ? U("\\u0623\\u0636\\u0641 \\u0644\\u0644\\u0633\\u0644\\u0629") : "Ajouter"}</button>
+        </article>
+      `).join("");
+      renderCart();
+    }
+
+    function addItem(i) { cart[i] = (cart[i] || 0) + 1; renderCart(); }
+
+    function renderCart() {
+      const ar = lang === "ar", cur = ar ? CFG.curAr : CFG.curFr;
+      const entries = Object.entries(cart);
+      const count = entries.reduce((s, [, q]) => s + q, 0);
+      const sub = entries.reduce((s, [i, q]) => s + CFG.menu[i].p * q, 0);
+      $("cnt").textContent = count;
+      $("cartBox").style.display = count ? "block" : "none";
+      $("items").innerHTML = entries.map(([i, q]) => `<div class="row" style="padding:4px 0"><span>${ar ? CFG.menu[i].ar : CFG.menu[i].fr} x${q}</span><strong>${CFG.menu[i].p * q} ${cur}</strong></div>`).join("");
+      $("totalTxt").textContent = `${ar ? U("\\u0627\\u0644\\u0645\\u062c\\u0645\\u0648\\u0639 + \\u0627\\u0644\\u062a\\u0648\\u0635\\u064a\\u0644:") : "Total + livraison:"} ${sub + CFG.fee} ${cur}`;
+    }
+
+    $("langBtn").onclick = () => { lang = lang === "ar" ? "fr" : "ar"; render(); };
+    $("cartBtn").onclick = () => $("cartBox").scrollIntoView({ behavior: "smooth" });
+    $("sendOrder").onclick = () => {
+      const entries = Object.entries(cart);
+      if (!entries.length) return;
+      const lines = entries.map(([i, q]) => `- ${CFG.menu[i].fr} x${q}`).join("\n");
+      const sub = entries.reduce((s, [i, q]) => s + CFG.menu[i].p * q, 0);
+      window.open(waUrl(`Commande Pizzeria Haven (${CFG.cityFr})\n${lines}\nTotal: ${sub + CFG.fee} ${CFG.curFr}\nAdresse: ${$("addr").value || CFG.cityFr}`), "_blank");
+    };
+    $("sendBk").onclick = () => {
+      window.open(waUrl(`Reservation Pizzeria Haven (${CFG.cityFr})\nNom: ${$("bkName").value || "-"}\nPersonnes: ${$("bkN").value}\nHeure: ${$("bkTime").value}`), "_blank");
+    };
+    render();
+  </script>
+</body>
+</html>
